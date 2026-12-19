@@ -1,0 +1,8 @@
+mint x = 10;
+mint y = 20;
+spill x >= y;
+spill x == y;
+spill x <= y;
+spill x != y;
+spill (x + y) * 2;
+spill "score = 95; and more";
