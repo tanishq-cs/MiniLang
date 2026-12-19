@@ -15,6 +15,12 @@ def classify_string_or_number(s):
         return "string"
 
 class TokenType(Enum):
+
+    NUMBER = auto()
+    STRING = auto()
+    IDENTIFIER = auto()
+    EOF = auto()
+
     # keywords
     MINT = auto()
     SPILL = auto()
@@ -60,7 +66,6 @@ class TokenType(Enum):
     AND = auto()
     OR = auto()
     NOT = auto()
-    EOF = auto()
 
 @dataclass
 class Token:
@@ -72,10 +77,9 @@ class Token:
 with open("examples/tokentest.mini", "r") as f:
     code = f.read()
 
-codeElements = []
 keywordList = []
+tokens = []
 
-codeElements = re.findall(r'"[^"]*"|#.*|\d+(?:\.\d+)?|[A-Za-z_]\w*|\*\*|==|!=|>=|<=|\+=|-=|\*=|/=|[(){};,]|[+\-*/%=<>]', code)
 grammar = {
     "mint": TokenType.MINT,
     "spill": TokenType.SPILL,
@@ -112,8 +116,13 @@ grammar = {
     "not": TokenType.NOT
 }
 
-for element in codeElements:
-    
+for match in re.finditer(r'"[^"]*"|#.*|\d+(?:\.\d+)?|[A-Za-z_]\w*|\*\*|==|!=|>=|<=|\+=|-=|\*=|/=|[(){};,]|[+\-*/%=<>]', code):
+    element = match.group()
+    position = match.start()
+    line = code.count("\n", 0, position) + 1
+    last_newline = code.rfind("\n", 0, position)
+    column = position - last_newline
+
     if element.startswith("#") or element == "#":
         continue
 
@@ -121,17 +130,30 @@ for element in codeElements:
 
     if element_type == "int":
         element = int(element)
+        token_type = TokenType.NUMBER
         keywordList.append(f"NUMBER({element})")
     elif element_type == "float":
         element = float(element)
+        token_type = TokenType.NUMBER
         keywordList.append(f"NUMBER({element})")
 
     else:
         if element in grammar:
+            token_type = grammar[element]
             keywordList.append(grammar[element])
-        elif len(element) >= 2 and (element.startswith('"') and element.endswith('"')) or (element.startswith("'") and element.endswith("'")):
+        elif len(element) >= 2 and (element.startswith('"') and element.endswith('"')):
+            token_type = TokenType.STRING
+            element = element.strip('"')
             keywordList.append(f"STRING({element})")
         else:
+            token_type = TokenType.IDENTIFIER
             keywordList.append(f"IDENTIFIER({element})")
+    tokens.append(Token(token_type, element, line, column))
+
+eof_line = code.count("\n") + 1
+last_newline = code.rfind("\n")
+eof_column = len(code) - last_newline
+
 keywordList.append("EOF")
-print(keywordList)
+tokens.append(Token(TokenType.EOF, None, eof_line, eof_column))
+print(tokens)
