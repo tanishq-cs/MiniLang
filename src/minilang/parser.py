@@ -1,4 +1,6 @@
-from lexer import TokenType
+from lexer import TokenType, Token
+import nodes
+
 class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
@@ -22,4 +24,13 @@ class Parser:
 
     def parse_expression(self):
         if self.current_token.type == TokenType.NUMBER:
+            node = nodes.NumberNode(self.current_token.value)
+            self.advance()
+            return node
+        elif self.current_token.type == TokenType.STRING:
+            node = nodes.StringNode(self.current_token.value)
+            self.advance()
+            return node
             
+        else:
+            raise SyntaxError
