@@ -1,5 +1,5 @@
-from lexer import TokenType, Token
-import nodes
+from .lexer import TokenType, Token
+from . import nodes
 
 class Parser:
     def __init__(self, tokens):

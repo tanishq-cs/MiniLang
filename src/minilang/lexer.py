@@ -156,4 +156,3 @@ eof_column = len(code) - last_newline
 
 keywordList.append("EOF")
 tokens.append(Token(TokenType.EOF, None, eof_line, eof_column))
-print(tokens)

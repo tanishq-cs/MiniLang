@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from lexer import TokenType
+from .lexer import TokenType
 
 @dataclass
 class ASTNode:
