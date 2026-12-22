@@ -27,7 +27,3 @@ class BinaryOperationNode(ASTNode):
 class VariableDeclarationNode(ASTNode):
     name: str
     value: ASTNode
-
-print(NumberNode(95))
-print(StringNode("MiniLang"))
-print(BooleanNode(True))
